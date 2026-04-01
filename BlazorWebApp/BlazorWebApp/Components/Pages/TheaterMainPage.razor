@@ -1,0 +1,82 @@
+@page "/theater"
+@rendermode InteractiveAuto
+
+@using BlazorWebApp.Client.Models
+@using BlazorWebApp.Client.Services
+@inject TheaterService TheaterService
+@inject NavigationManager Nav
+
+<PageTitle>StageScore — Discover &amp; Rate Theater Shows</PageTitle>
+
+<div class="hero">
+    <h1>Discover &amp; Rate<br /><span class="hero-accent">Theater Shows</span></h1>
+    <p class="hero-subtitle">Find reviews, ratings, and insights for theater productions worldwide.</p>
+
+    <div class="search-bar-wrap">
+        <input class="search-input"
+               type="text"
+               placeholder="Search shows, venues, genres..."
+               @bind="_searchQuery"
+               @bind:event="oninput"
+               @onkeyup="OnSearchKeyUp" />
+        <button class="search-btn" @onclick="DoSearch">Search</button>
+    </div>
+</div>
+
+<div class="content-section">
+    @if (_loading)
+    {
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading shows...</p>
+        </div>
+    }
+    else if (_shows.Count == 0 && _hasSearched)
+    {
+        <div class="empty-state">
+            <p class="empty-icon">🎭</p>
+            <h3>No shows found</h3>
+            <p>Try a different search or <a href="/add-show">add a show</a>.</p>
+        </div>
+    }
+    else if (_shows.Count == 0)
+    {
+        <div class="empty-state">
+            <p class="empty-icon">🎭</p>
+            <h3>No shows yet</h3>
+            <p>Be the first to <a href="/add-show">add a show</a>!</p>
+        </div>
+    }
+    else
+    {
+        <div class="section-header">
+            <h2>@(_hasSearched ? $"Results for \"{_searchQuery}\"" : "All Shows")</h2>
+            <span class="show-count">@_shows.Count show@(_shows.Count != 1 ? "s" : "")</span>
+        </div>
+        <div class="shows-grid">
+            @foreach (var show in _shows)
+            {
+                <div class="show-card" @onclick="() => GoToShow(show.Id)">
+                    <div class="show-card-top">
+                        <div class="score-badge @GetScoreClass(show.AverageRating)">
+                            @(show.ReviewCount > 0 ? show.AverageRating.ToString("F1") : "—")
+                        </div>
+                        <div class="show-genre-tag">@show.Genre</div>
+                    </div>
+                    <div class="show-card-body">
+                        <h3 class="show-title">@show.Title</h3>
+                        <p class="show-venue">📍 @show.Venue</p>
+                        @if (!string.IsNullOrWhiteSpace(show.Description))
+                        {
+                            <p class="show-desc">@TruncateText(show.Description, 100)</p>
+                        }
+                    </div>
+                    <div class="show-card-footer">
+                        <span class="review-count">@show.ReviewCount review@(show.ReviewCount != 1 ? "s" : "")</span>
+                        <span class="view-link">View Details →</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,4 +1,5 @@
 using BlazorWebApp.Client.Pages;
+using BlazorWebApp.Client.Services;
 using BlazorWebApp.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+
+builder.Services.AddScoped(sp => new HttpClient
+{
+    BaseAddress = new Uri("https://localhost:5068")
+});
+builder.Services.AddScoped<TheaterService>();
 
 var app = builder.Build();
 
